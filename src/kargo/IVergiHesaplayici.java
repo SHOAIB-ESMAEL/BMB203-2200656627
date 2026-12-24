@@ -1,5 +1,5 @@
 package kargo;
 
 public interface IVergiHesaplayici {
-    double VergiliTutar(double tutar);
+    double hesapla(Gonderi gonderi);
 }
