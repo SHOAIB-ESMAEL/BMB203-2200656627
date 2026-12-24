@@ -1,37 +1,31 @@
 package kargo;
 
-public abstract class Gondri {
-    private static int sayac = 0;
-    private final int id;
-    private String takipNo;
-    private String aliciAd;
+public abstract class Gonderi {
+    private String TakipNo;
+    private String AliciAdi;
+    private double Agirlik;
 
-    public Gondri(String takipNo, String aliciAd) {
-        if (takipNo == null || takipNo.isBlank())
+    public Gonderi(String TakipNo, String AliciAdi, double Agirlik) {
+        if (TakipNo == null || TakipNo.isBlank())
             throw new IllegalArgumentException("TakipNo bos olamaz");
-        if (aliciAd == null || aliciAd.isBlank())
-            throw new IllegalArgumentException("AliciAd bos olamaz");
-        this.id = ++sayac;
-        this.takipNo = takipNo;
-        this.aliciAd = aliciAd;
+        if (AliciAdi == null || AliciAdi.isBlank())
+            throw new IllegalArgumentException("AliciAdi bos olamaz");
+        if (Agirlik <= 0 || Agirlik > 7)
+            throw new GecersizAgirlikException("Agirlik 0-7 kg arasi olmali: " + Agirlik);
+        this.TakipNo = TakipNo;
+        this.AliciAdi = AliciAdi;
+        this.Agirlik = Agirlik;
     }
 
-    public int getId() {
-        return id;
-    }
+    public String getTakipNo() { return TakipNo; }
+    public String getAliciAdi() { return AliciAdi; }
+    public double getAgirlik() { return Agirlik; }
 
-    public String getTakipNo() {
-        return takipNo;
-    }
-
-    public String getAliciAd() {
-        return aliciAd;
-    }
-
-    public abstract double Hesapla(int kg);
+    public abstract double Hesapla();
 
     @Override
     public String toString() {
-        return String.format("#%d %s (alici: %s)", id, takipNo, aliciAd);
+        return getClass().getSimpleName() + "[TakipNo=" + TakipNo
+                + ", AliciAdi=" + AliciAdi + ", Agirlik=" + Agirlik + "]";
     }
 }
