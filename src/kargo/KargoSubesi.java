@@ -1,60 +1,52 @@
 package kargo;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
 
 public class KargoSubesi {
     public static final int KAPASITE = 65;
-    public static final int ESIK_GUN = 7;
+    private final List<Gonderi> gonderiler = new ArrayList<>();
+    private IVergiHesaplayici vergiHesaplayici = new StandartVergi();
 
-    private final List<Gondri> gonderiler = new ArrayList<>();
-    private final Set<Integer> teslimEdilen = new HashSet<>();
-    private IVergiHesaplayici vergiHesaplayici;
-
-    public KargoSubesi(IVergiHesaplayici vergi) {
-        if (vergi == null)
-            throw new IllegalArgumentException("VergiHesaplayici null olamaz");
-        this.vergiHesaplayici = vergi;
+    public void setVergiHesaplayici(IVergiHesaplayici vergiHesaplayici) {
+        this.vergiHesaplayici = vergiHesaplayici;
     }
 
-    public void setVergiHesaplayici(IVergiHesaplayici vergi) {
-        this.vergiHesaplayici = vergi;
-    }
-
-    public void GonderiKabul(Gondri g) {
+    public void GonderiKabul(Gonderi gonderi) {
         if (gonderiler.size() >= KAPASITE)
-            throw new KapasiteDoluException("Kapasite dolu", KAPASITE);
-        gonderiler.add(g);
+            throw new KargoKapasiteException("Sube kapasitesi doldu: " + KAPASITE);
+        for (Gonderi g : gonderiler) {
+            if (g.getTakipNo().equals(gonderi.getTakipNo()))
+                throw new IllegalArgumentException("TakipNo zaten var: " + gonderi.getTakipNo());
+        }
+        gonderiler.add(gonderi);
     }
 
-    public double TeslimEt(int id, int gun) throws Exception {
-        Gondri g = gonderiler.stream()
-                .filter(x -> x.getId() == id)
-                .findFirst()
-                .orElseThrow(() -> new GonderiBulunamadiException("Gonderi bulunamadi", id));
-
-        if (teslimEdilen.contains(id))
-            throw new IllegalStateException("Zaten teslim edildi");
-
-        if (gun > ESIK_GUN)
-            throw new SevkiyatGecikmeException("Sevkiyat gecikti", gun);
-
-        teslimEdilen.add(id);
-        return vergiHesaplayici.VergiliTutar(g.Hesapla(gun));
+    public List<Gonderi> getGonderiler() {
+        return gonderiler;
     }
 
-    public List<Gondri> getGonderiler() {
-        return Collections.unmodifiableList(gonderiler);
+    public double toplamUcret() {
+        double toplam = 0;
+        for (Gonderi g : gonderiler)
+            toplam += vergiHesaplayici.hesapla(g);
+        return toplam;
     }
 
-    public List<Gondri> siralaTutaraGore(int kg) {
-        List<Gondri> kopya = new ArrayList<>(gonderiler);
-        kopya.sort(new Siralayici(kg));
-        return kopya;
+    public Gonderi TakipNoIleBul(String takipNo) {
+        for (Gonderi g : gonderiler)
+            if (g.getTakipNo().equals(takipNo))
+                return g;
+        throw new TakipNoBulunamadiException("TakipNo bulunamadi", takipNo);
     }
 
-    public double toplamUcret(int kg) {
-        return gonderiler.stream()
-                .mapToDouble(g -> vergiHesaplayici.VergiliTutar(g.Hesapla(kg)))
-                .sum();
+    public void TeslimEt(String takipNo) {
+        Gonderi g = TakipNoIleBul(takipNo);
+        gonderiler.remove(g);
+    }
+
+    public void listele() {
+        for (Gonderi g : gonderiler)
+            System.out.println(g + " -> Ucret=" + vergiHesaplayici.hesapla(g));
     }
 }
